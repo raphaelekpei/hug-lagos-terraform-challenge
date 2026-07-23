@@ -137,4 +137,4 @@ All commands run from `environments/prod/`.
 - [x] Terraform code (this repository)
 - [x] Screenshot of the deployed web page (`screenshots/webpage.png`)
 - [x] Screenshot of the AWS EC2 console showing the instance running (`screenshots/ec2-console.png`)
-- [ ] LinkedIn post explaining the implementation, tagging HUG Lagos and HUG Ibadan
+- [x] LinkedIn post explaining the implementation, tagging HUG Lagos and HUG Ibadan
