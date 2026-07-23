@@ -35,10 +35,13 @@ scratch with a custom VPC. It was created for the HUG Lagos/Ibadan Terraform Cha
    ```
 
 2. **(Optional) Customize variables.**
-   Copy the example variables file and edit as needed (e.g. your name, region,
-   or restrict SSH access to your own IP):
-   ```
-   cp terraform.tfvars.example terraform.tfvars
+   Create a `terraform.tfvars` file to override any defaults from
+   `variables.tf` (e.g. your name, region, or restrict SSH access to your
+   own IP). Example:
+   ```hcl
+   full_name        = "Your Name"
+   aws_region       = "eu-west-1"
+   ssh_allowed_cidr = "203.0.113.10/32"
    ```
 
 3. **Initialize Terraform:**
@@ -92,7 +95,6 @@ week1/
 ├── compute.tf                   # AMI lookup, SSH key pair, EC2 instance
 ├── user_data.sh.tpl             # Boot script template: installs Nginx, writes index.html
 ├── outputs.tf                   # Output values (IP, URL, SSH command, etc.)
-├── terraform.tfvars.example     # Example variable values (copy to terraform.tfvars)
 └── .gitignore
 ```
 

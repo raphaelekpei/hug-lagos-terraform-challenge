@@ -14,7 +14,6 @@ terraform.rc
 # Variable files that may hold secrets
 *.tfvars
 *.tfvars.json
-!terraform.tfvars.example
 
 # Generated SSH key material
 *.pem
