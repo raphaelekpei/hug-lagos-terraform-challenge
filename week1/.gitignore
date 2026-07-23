@@ -1,0 +1,20 @@
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+crash.log
+crash.*.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+.terraformrc
+terraform.rc
+
+# Variable files that may hold secrets
+*.tfvars
+*.tfvars.json
+!terraform.tfvars.example
+
+# Generated SSH key material
+*.pem
