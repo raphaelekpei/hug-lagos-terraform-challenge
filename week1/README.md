@@ -166,9 +166,15 @@ natural next iteration rather than built:
 - A dedicated state-bootstrap Terraform config (currently a couple of `aws s3api`
   commands) so the state bucket itself is code-managed
 
+## Screenshots
+
+| Web page | EC2 console |
+| --- | --- |
+| ![Deployed web page](screenshots/webpage.png) | ![EC2 instance running](screenshots/ec2-console.png) |
+
 ## Deliverables checklist
 
 - [x] Terraform code (this repository)
-- [ ] Screenshot of the deployed web page
-- [ ] Screenshot of the AWS EC2 console showing the instance running
+- [x] Screenshot of the deployed web page (`screenshots/webpage.png`)
+- [x] Screenshot of the AWS EC2 console showing the instance running (`screenshots/ec2-console.png`)
 - [ ] LinkedIn post explaining the implementation, tagging HUG Lagos and HUG Ibadan
