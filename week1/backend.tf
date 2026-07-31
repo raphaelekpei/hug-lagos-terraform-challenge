@@ -1,7 +1,11 @@
-# Partial backend configuration: real values are supplied via
-# `terraform init -backend-config=backend.hcl` (see README). Keeping the
-# bucket/key out of version control means the same code can be reused for
-# other environments without editing this block.
+# use_lockfile enables S3's native state locking (Terraform >= 1.10) -
+# no DynamoDB lock table required.
 terraform {
-  backend "s3" {}
+  backend "s3" {
+    bucket       = "hug-terraform-challenge-tfstate-515819869839"
+    key          = "hug-terraform-challenge/prod/terraform.tfstate"
+    region       = "eu-west-1"
+    encrypt      = true
+    use_lockfile = true
+  }
 }

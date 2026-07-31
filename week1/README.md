@@ -25,14 +25,13 @@ week1/
 │   ├── iam/             # IAM role, SSM policy attachment, instance profile
 │   └── ec2/             # AMI/key pair lookup, EC2 instance, user_data
 ├── versions.tf          # Provider requirements
-├── backend.tf           # Backend requirements (values via backend.hcl)
+├── backend.tf           # S3 remote state config (bucket/key/region)
 ├── providers.tf         # AWS provider, default_tags
 ├── locals.tf            # Naming prefix, common tags
 ├── variables.tf         # Inputs, all required, with validation
 ├── main.tf              # Module calls
 ├── moved.tf             # `moved` blocks from an earlier module refactor
 ├── outputs.tf
-├── backend.hcl          # Remote state config (git-ignored, see below)
 └── terraform.tfvars     # Environment-specific values (git-ignored)
 ```
 
@@ -57,7 +56,9 @@ page is publicly viewable.
 ## One-time: bootstrap remote state
 
 State is stored in S3 with S3's native locking (`use_lockfile`, Terraform >= 1.10) —
-no DynamoDB lock table needed. Create the bucket once, out of band:
+no DynamoDB lock table needed. The bucket for this challenge is already
+provisioned and referenced directly in `backend.tf`. If you fork this repo into
+your own AWS account, create your own bucket first:
 
 ```
 aws s3api create-bucket --bucket <your-unique-bucket-name> --region eu-west-1 \
@@ -68,16 +69,7 @@ aws s3api put-bucket-encryption --bucket <your-unique-bucket-name> \
   --server-side-encryption-configuration '{"Rules":[{"ApplyServerSideEncryptionByDefault":{"SSEAlgorithm":"AES256"}}]}'
 ```
 
-Then, inside `week1/`, create `backend.hcl` (git-ignored — bucket/account
-details shouldn't live in version control):
-
-```hcl
-bucket       = "<your-unique-bucket-name>"
-key          = "hug-terraform-challenge/prod/terraform.tfstate"
-region       = "eu-west-1"
-encrypt      = true
-use_lockfile = true
-```
+Then edit the `bucket` value in `backend.tf` to point at it.
 
 ## Deployment instructions
 
@@ -90,9 +82,9 @@ All commands run from `week1/`.
    ssh_allowed_cidr = "<your public IP>/32"
    ```
 
-2. **Initialize Terraform with the backend config:**
+2. **Initialize Terraform:**
    ```
-   terraform init -backend-config=backend.hcl
+   terraform init
    ```
 
 3. **Review the plan:**
