@@ -1,7 +1,7 @@
 # HUG Lagos/Ibadan Terraform Challenge — Basic Web Server on AWS
 
 Terraform build of a simple Nginx web server on AWS, split into reusable modules
-with a per-environment root and remote state.
+with a single root config and remote state.
 
 ## Challenge requirements
 
@@ -22,24 +22,18 @@ week1/
 ├── modules/
 │   ├── vpc/             # VPC, public subnet, IGW, route table
 │   ├── security_group/  # Security group (SSH restricted, HTTP open)
-│   ├── iam/              # IAM role, SSM policy attachment, instance profile
-│   └── ec2/              # AMI/key pair lookup, EC2 instance, user_data
-└── environments/
-    └── prod/          # Root module: wires the four modules together
-        ├── versions.tf         # Provider + backend requirements
-        ├── providers.tf        # AWS provider, default_tags
-        ├── locals.tf           # Naming prefix, common tags
-        ├── variables.tf        # Inputs, all required, with validation
-        ├── main.tf             # Module calls
-        ├── moved.tf            # `moved` blocks from the old 3-module layout
-        ├── outputs.tf
-        ├── backend.hcl.example # Template for remote state config (copy -> backend.hcl)
-        └── terraform.tfvars    # Environment-specific values (git-ignored)
+│   ├── iam/             # IAM role, SSM policy attachment, instance profile
+│   └── ec2/             # AMI/key pair lookup, EC2 instance, user_data
+├── versions.tf          # Provider + backend requirements
+├── providers.tf         # AWS provider, default_tags
+├── locals.tf            # Naming prefix, common tags
+├── variables.tf         # Inputs, all required, with validation
+├── main.tf              # Module calls
+├── moved.tf             # `moved` blocks from an earlier module refactor
+├── outputs.tf
+├── backend.hcl.example  # Template for remote state config (copy -> backend.hcl)
+└── terraform.tfvars     # Environment-specific values (git-ignored)
 ```
-
-Adding another environment (staging, dev) means adding a new
-`environments/<name>/` directory that calls the same four modules with different
-variable values — no module code changes required.
 
 The security group restricts SSH to a single CIDR you provide (`ssh_allowed_cidr`,
 rejected at plan time if left as `0.0.0.0/0`), and HTTP is open to the world so the
@@ -73,7 +67,7 @@ aws s3api put-bucket-encryption --bucket <your-unique-bucket-name> \
   --server-side-encryption-configuration '{"Rules":[{"ApplyServerSideEncryptionByDefault":{"SSEAlgorithm":"AES256"}}]}'
 ```
 
-Then, inside `environments/prod/`:
+Then, inside `week1/`:
 
 ```
 cp backend.hcl.example backend.hcl
@@ -84,7 +78,7 @@ cp backend.hcl.example backend.hcl
 
 ## Deployment instructions
 
-All commands run from `environments/prod/`.
+All commands run from `week1/`.
 
 1. **Set variable values.** Every variable is required (no defaults in code), so
    fill in `terraform.tfvars` — at minimum your own key pair and IP:

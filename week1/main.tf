@@ -1,5 +1,5 @@
 module "vpc" {
-  source = "../../modules/vpc"
+  source = "./modules/vpc"
 
   name_prefix        = local.name_prefix
   vpc_cidr           = var.vpc_cidr
@@ -9,7 +9,7 @@ module "vpc" {
 }
 
 module "security_group" {
-  source = "../../modules/security_group"
+  source = "./modules/security_group"
 
   name_prefix      = local.name_prefix
   vpc_id           = module.vpc.vpc_id
@@ -18,14 +18,14 @@ module "security_group" {
 }
 
 module "iam" {
-  source = "../../modules/iam"
+  source = "./modules/iam"
 
   name_prefix = local.name_prefix
   tags        = local.common_tags
 }
 
 module "ec2" {
-  source = "../../modules/ec2"
+  source = "./modules/ec2"
 
   name_prefix               = local.name_prefix
   subnet_id                 = module.vpc.public_subnet_id
