@@ -13,6 +13,11 @@ variable "security_group_id" {
   type        = string
 }
 
+variable "iam_instance_profile_name" {
+  description = "Name of the IAM instance profile to attach to the instance."
+  type        = string
+}
+
 variable "instance_type" {
   description = "EC2 instance type for the web server."
   type        = string

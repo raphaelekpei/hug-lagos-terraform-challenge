@@ -7,36 +7,38 @@ with a per-environment root and remote state.
 
 | Requirement | Where it's implemented |
 | --- | --- |
-| Custom VPC | `modules/networking` |
-| Public subnet | `modules/networking` |
-| Internet Gateway | `modules/networking` |
-| Route table | `modules/networking` |
-| Security group allowing SSH (22) and HTTP (80) | `modules/security` |
-| Compute instance in the public subnet | `modules/compute` |
-| Instance boots via `user_data`, installs Nginx, serves a page with your full name and "HUG Lagos/Ibadan Terraform Challenge" | `modules/compute/templates/user_data.sh.tpl` |
+| Custom VPC | `modules/vpc` |
+| Public subnet | `modules/vpc` |
+| Internet Gateway | `modules/vpc` |
+| Route table | `modules/vpc` |
+| Security group allowing SSH (22) and HTTP (80) | `modules/security_group` |
+| Compute instance in the public subnet | `modules/ec2` (IAM role/instance profile in `modules/iam`) |
+| Instance boots via `user_data`, installs Nginx, serves a page with your full name and "HUG Lagos/Ibadan Terraform Challenge" | `modules/ec2/templates/user_data.sh.tpl` |
 
 ## Architecture
 
 ```
 week1/
 ├── modules/
-│   ├── networking/    # VPC, public subnet, IGW, route table
-│   ├── security/      # Security group (SSH restricted, HTTP open)
-│   └── compute/       # AMI lookup, EC2 instance, user_data
+│   ├── vpc/             # VPC, public subnet, IGW, route table
+│   ├── security_group/  # Security group (SSH restricted, HTTP open)
+│   ├── iam/              # IAM role, SSM policy attachment, instance profile
+│   └── ec2/              # AMI/key pair lookup, EC2 instance, user_data
 └── environments/
-    └── prod/          # Root module: wires the three modules together
+    └── prod/          # Root module: wires the four modules together
         ├── versions.tf         # Provider + backend requirements
         ├── providers.tf        # AWS provider, default_tags
         ├── locals.tf           # Naming prefix, common tags
         ├── variables.tf        # Inputs, all required, with validation
         ├── main.tf             # Module calls
+        ├── moved.tf            # `moved` blocks from the old 3-module layout
         ├── outputs.tf
         ├── backend.hcl.example # Template for remote state config (copy -> backend.hcl)
         └── terraform.tfvars    # Environment-specific values (git-ignored)
 ```
 
 Adding another environment (staging, dev) means adding a new
-`environments/<name>/` directory that calls the same three modules with different
+`environments/<name>/` directory that calls the same four modules with different
 variable values — no module code changes required.
 
 The security group restricts SSH to a single CIDR you provide (`ssh_allowed_cidr`,
