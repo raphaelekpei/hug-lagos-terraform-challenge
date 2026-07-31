@@ -3,7 +3,7 @@
 terraform {
   backend "s3" {
     bucket       = "hug-terraform-challenge-tfstate-515819869839"
-    key          = "hug-terraform-challenge/prod/terraform.tfstate"
+    key          = "hug-terraform-challenge/terraform.tfstate"
     region       = "eu-west-1"
     encrypt      = true
     use_lockfile = true
