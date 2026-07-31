@@ -24,14 +24,15 @@ week1/
 │   ├── security_group/  # Security group (SSH restricted, HTTP open)
 │   ├── iam/             # IAM role, SSM policy attachment, instance profile
 │   └── ec2/             # AMI/key pair lookup, EC2 instance, user_data
-├── versions.tf          # Provider + backend requirements
+├── versions.tf          # Provider requirements
+├── backend.tf           # Backend requirements (values via backend.hcl)
 ├── providers.tf         # AWS provider, default_tags
 ├── locals.tf            # Naming prefix, common tags
 ├── variables.tf         # Inputs, all required, with validation
 ├── main.tf              # Module calls
 ├── moved.tf             # `moved` blocks from an earlier module refactor
 ├── outputs.tf
-├── backend.hcl.example  # Template for remote state config (copy -> backend.hcl)
+├── backend.hcl          # Remote state config (git-ignored, see below)
 └── terraform.tfvars     # Environment-specific values (git-ignored)
 ```
 
@@ -67,14 +68,16 @@ aws s3api put-bucket-encryption --bucket <your-unique-bucket-name> \
   --server-side-encryption-configuration '{"Rules":[{"ApplyServerSideEncryptionByDefault":{"SSEAlgorithm":"AES256"}}]}'
 ```
 
-Then, inside `week1/`:
+Then, inside `week1/`, create `backend.hcl` (git-ignored — bucket/account
+details shouldn't live in version control):
 
+```hcl
+bucket       = "<your-unique-bucket-name>"
+key          = "hug-terraform-challenge/prod/terraform.tfstate"
+region       = "eu-west-1"
+encrypt      = true
+use_lockfile = true
 ```
-cp backend.hcl.example backend.hcl
-# edit backend.hcl with your bucket name
-```
-
-`backend.hcl` is git-ignored (bucket/account details shouldn't live in version control).
 
 ## Deployment instructions
 
