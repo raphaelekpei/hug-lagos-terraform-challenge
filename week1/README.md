@@ -30,7 +30,6 @@ week1/
 ├── locals.tf            # Naming prefix, common tags
 ├── variables.tf         # Inputs, all required, with validation
 ├── main.tf              # Module calls
-├── moved.tf             # `moved` blocks from an earlier module refactor
 ├── outputs.tf
 └── terraform.tfvars     # Environment-specific values (git-ignored)
 ```
