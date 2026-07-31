@@ -1,120 +1,69 @@
 # HUG Lagos/Ibadan Terraform Challenge — Basic Web Server on AWS
 
-Terraform build of a simple Nginx web server on AWS, split into reusable modules
-with a single root config and remote state.
+Terraform deploys an Nginx web server on AWS: custom VPC, public subnet, EC2 instance.
 
-## Challenge requirements
+## Requirements mapping
 
-| Requirement | Where it's implemented |
+| Requirement | Module |
 | --- | --- |
-| Custom VPC | `modules/vpc` |
-| Public subnet | `modules/vpc` |
-| Internet Gateway | `modules/vpc` |
-| Route table | `modules/vpc` |
-| Security group allowing SSH (22) and HTTP (80) | `modules/security_group` |
-| Compute instance in the public subnet | `modules/ec2` (IAM role/instance profile in `modules/iam`) |
-| Instance boots via `user_data`, installs Nginx, serves a page with your full name and "HUG Lagos/Ibadan Terraform Challenge" | `modules/ec2/templates/user_data.sh.tpl` |
+| VPC, public subnet, IGW, route table | `modules/vpc` |
+| Security group: SSH (22) + HTTP (80) | `modules/security_group` |
+| Compute instance | `modules/ec2` (IAM role/instance profile in `modules/iam`) |
+| `user_data`: installs Nginx, serves name + challenge page | `modules/ec2/templates/user_data.sh.tpl` |
 
-## Architecture
+## Structure
 
 ```
 week1/
 ├── modules/
-│   ├── vpc/             # VPC, public subnet, IGW, route table
-│   ├── security_group/  # Security group (SSH restricted, HTTP open)
-│   ├── iam/             # IAM role, SSM policy attachment, instance profile
-│   └── ec2/             # AMI/key pair lookup, EC2 instance, user_data
-├── versions.tf          # Provider requirements
-├── backend.tf           # S3 remote state config (bucket/key/region)
-├── providers.tf         # AWS provider, default_tags
-├── locals.tf            # Naming prefix, common tags
-├── variables.tf         # Inputs, all required, with validation
-├── main.tf              # Module calls
+│   ├── vpc/
+│   ├── security_group/
+│   ├── iam/
+│   └── ec2/
+├── main.tf              # module calls
+├── variables.tf
 ├── outputs.tf
-└── terraform.tfvars     # Environment-specific values (git-ignored)
+├── locals.tf
+├── providers.tf
+├── versions.tf
+├── backend.tf            # S3 state config
+└── terraform.tfvars      # git-ignored
 ```
 
-The security group restricts SSH to a single CIDR you provide (`ssh_allowed_cidr`,
-rejected at plan time if left as `0.0.0.0/0`), and HTTP is open to the world so the
-page is publicly viewable.
+SSH is restricted to `ssh_allowed_cidr` (0.0.0.0/0 rejected at plan time). HTTP is open.
 
 ## Prerequisites
 
-- [Terraform](https://developer.hashicorp.com/terraform/install) >= 1.10.0
-  (needed for S3 native state locking)
-- An AWS account with credentials configured locally (`aws configure`, or
-  `AWS_ACCESS_KEY_ID` / `AWS_SECRET_ACCESS_KEY` / `AWS_SESSION_TOKEN`)
-- An existing EC2 key pair for SSH access:
+- Terraform >= 1.10.0
+- AWS credentials configured (`aws configure`)
+- An EC2 key pair:
   ```
   aws ec2 create-key-pair --key-name hug-terraform-challenge-prod \
     --query 'KeyMaterial' --output text > hug-terraform-challenge-prod.pem
-  chmod 400 hug-terraform-challenge-prod.pem   # not needed on Windows
   ```
-- An S3 bucket for remote state (see below)
 
-## One-time: bootstrap remote state
+## State
 
-State is stored in S3 with S3's native locking (`use_lockfile`, Terraform >= 1.10) —
-no DynamoDB lock table needed. The bucket for this challenge is already
-provisioned and referenced directly in `backend.tf`. If you fork this repo into
-your own AWS account, create your own bucket first:
+Remote state is in S3 (`backend.tf`), bucket already provisioned for this account. Locking is native S3 (`use_lockfile`, Terraform >= 1.10) — no DynamoDB.
+
+## Deploy
+
+Run from `week1/`.
 
 ```
-aws s3api create-bucket --bucket <your-unique-bucket-name> --region eu-west-1 \
-  --create-bucket-configuration LocationConstraint=eu-west-1
-aws s3api put-bucket-versioning --bucket <your-unique-bucket-name> \
-  --versioning-configuration Status=Enabled
-aws s3api put-bucket-encryption --bucket <your-unique-bucket-name> \
-  --server-side-encryption-configuration '{"Rules":[{"ApplyServerSideEncryptionByDefault":{"SSEAlgorithm":"AES256"}}]}'
+terraform init
+terraform plan
+terraform apply
+terraform output
 ```
 
-Then edit the `bucket` value in `backend.tf` to point at it.
+Fill in `terraform.tfvars` first — at minimum `key_name` and `ssh_allowed_cidr`.
 
-## Deployment instructions
+View the page at `http://<instance_public_ip>` (~30-60s after apply for `user_data` to finish).
 
-All commands run from `week1/`.
+SSH: `ssh -i hug-terraform-challenge-prod.pem ubuntu@<instance_public_ip>`
 
-1. **Set variable values.** Every variable is required (no defaults in code), so
-   fill in `terraform.tfvars` — at minimum your own key pair and IP:
-   ```hcl
-   key_name         = "hug-terraform-challenge-prod"
-   ssh_allowed_cidr = "<your public IP>/32"
-   ```
-
-2. **Initialize Terraform:**
-   ```
-   terraform init
-   ```
-
-3. **Review the plan:**
-   ```
-   terraform plan
-   ```
-
-4. **Apply:**
-   ```
-   terraform apply
-   ```
-
-5. **Get the outputs:**
-   ```
-   terraform output
-   ```
-
-6. **View the web page** (give `user_data` ~30-60 seconds after creation):
-   ```
-   http://<instance_public_ip>
-   ```
-
-7. **Connect via SSH:**
-   ```
-   ssh -i hug-terraform-challenge-prod.pem ubuntu@<instance_public_ip>
-   ```
-
-8. **Tear down when done:**
-   ```
-   terraform destroy
-   ```
+Tear down: `terraform destroy`
 
 ## Screenshots
 
