@@ -1,0 +1,24 @@
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+tfplan
+*.tfplan
+crash.log
+crash.*.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+.terraformrc
+terraform.rc
+
+# Variable files that may hold secrets
+*.tfvars
+*.tfvars.json
+
+# Per-environment backend config (bucket/account specifics)
+backend.hcl
+
+# Generated SSH key material (this repo never generates keys - see modules/ec2)
+*.pem
