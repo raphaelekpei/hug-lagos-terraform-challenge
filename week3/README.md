@@ -94,6 +94,10 @@ Tear down: `terraform destroy`
 
 ## Screenshots
 
-| Web page | EC2 console | RDS console |
-| --- | --- | --- |
-| ![Deployed web page](screenshots/webpage.png) | ![EC2 instance running](screenshots/ec2-console.png) | ![RDS instance running](screenshots/rds-console.png) |
+| VPC | EC2 console |
+| --- | --- |
+| ![VPC resource map](screenshots/vpc-console.png) | ![EC2 instance running](screenshots/ec2-console.png) |
+
+| RDS console | Web page |
+| --- | --- |
+| ![RDS instance running](screenshots/rds-console.png) | ![Deployed web page](screenshots/webpage.png) |
